@@ -13,7 +13,7 @@ Con la especificación **FDE 010**, se completó la refundación e independencia
 ### 🗺️ Repositorios y Pull Requests Principales:
 1. **Microservicio Backend:** [ENG-Teamcore4-0/tc4-fde PR #7](https://github.com/ENG-Teamcore4-0/tc4-fde/pull/7) *(7/7 checks de CI en verde)*
 2. **Motor de Datos SQLMesh:** [ENG-Teamcore4-0/tc4-fde-data-pipeline PR #1](https://github.com/ENG-Teamcore4-0/tc4-fde-data-pipeline/pull/1) *(17 modelos SQLMesh / 47 tests en DuckDB)*
-3. **Consumidor Móvil:** Backend Go (`tc-mobile-backend/tc_mobile_goals`) validado al 100%.
+3. **Gestión Web:** `tc4-photo-success-web` (Contratos de configuración compatibles).
 
 ---
 

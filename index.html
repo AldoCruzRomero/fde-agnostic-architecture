@@ -545,7 +545,7 @@ flowchart TB
     end
 
     subgraph Consumidores["Consumidores Finales"]
-        Mobile["App Móvil Reponedores<br/>(tc-mobile / tc-mobile-backend)"]
+        Portal["Portales y Clientes de Consulta<br/>(API REST / Web Standalone)"]
         Looker["Looker & Dashboards BI"]
         NATS["NATS JetStream Subscribers<br/>(Consumidor Idempotente T12)"]
     end
@@ -575,7 +575,7 @@ flowchart TB
     Migracion --> Outbox
     Migracion --> API
 
-    API --> Mobile
+    API --> Portal
     VistasBI --> Looker
     Outbox --> NATS
         </pre>
@@ -762,25 +762,7 @@ flowchart LR
           </span>
         </div>
 
-        <!-- CARD 4: TC-MOBILE-BACKEND -->
-        <div class="repo-card" style="border-top: 4px solid var(--purple);">
-          <div>
-            <div class="role">Consumidor Móvil</div>
-            <h3>tc-mobile-backend</h3>
-            <p>
-              Microservicio en Go (`tc_mobile_goals`) que expone las notas y el detalle para los reponedores en terreno en la app Android/iOS.
-            </p>
-            <ul>
-              <li><strong>Endpoints:</strong> <code>/1/private/fde/cuadros</code> y <code>/detalle_categoria</code>.</li>
-              <li><strong>Compatibilidad:</strong> Soporta <code>mes_actual</code> y <code>mes_anterior</code>.</li>
-              <li><strong>Pruebas Go:</strong> 100% aprobadas (auth, tenant, sanitización).</li>
-              <li><strong>Frontend:</strong> Mapeo verificado en <code>tc-mobile</code>.</li>
-            </ul>
-          </div>
-          <span class="badge badge-purple">Consumidor Validado</span>
-        </div>
-
-        <!-- CARD 5: MICROFRONTEND -->
+        <!-- CARD 4: MICROFRONTEND -->
         <div class="repo-card" style="border-top: 4px solid var(--warning);">
           <div>
             <div class="role">Gestión Web de Configuración</div>
