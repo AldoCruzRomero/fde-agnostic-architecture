@@ -718,6 +718,48 @@ flowchart LR
     <section id="kpis">
       <h2 class="section-title"><span class="number">3</span> Definición de los 6 KPIs y Modelo Matemático</h2>
 
+      <!-- GLOSARIO SIN JERGA -->
+      <div class="card" style="margin-bottom: 2rem; border-left: 5px solid var(--primary);">
+        <h3 style="color: var(--primary); margin-bottom: 0.75rem;">💡 Glosario Rápido: La FDE Explicada sin Jerga Técnica</h3>
+        <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Para entender cualquier tabla o fórmula de FDE, solo necesitas conocer cuatro conceptos fundamentales explicados con un ejemplo de repisa:
+        </p>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 20%;">Concepto Técnico</th>
+                <th style="width: 35%;">¿Qué significa en la vida real?</th>
+                <th style="width: 45%;">Ejemplo Práctico en Góndola</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong style="color: var(--text);">1. Medición / Cumplimiento</strong><br/><code class="tag">cumplimiento</code></td>
+                <td>¿Qué porcentaje de lo planificado estaba bien colocado en la repisa?</td>
+                <td>El reponedor va a revisar 10 productos en el supermercado y encuentra 9 en la góndola $\rightarrow$ <strong>Cumplimiento = 90% (0.90)</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: var(--text);">2. Meta del Negocio</strong><br/><code class="tag">meta_kpi</code></td>
+                <td>El objetivo comercial exigido por el cliente para esa categoría.</td>
+                <td>La marca exige que al menos el <strong>80% (0.80)</strong> de sus productos estén siempre en exhibición.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: var(--text);">3. Logro Relativo</strong><br/><code class="tag">complience</code></td>
+                <td>¿Qué tan cerca quedó la tienda de cumplir la meta exigida? Se calcula como <code>Medición / Meta</code> con <strong>tope en 100%</strong>.</td>
+                <td>Si la meta era 80% y la tienda sacó 90%: $90 / 80 = 1.125$. Como la regla de negocio prohíbe pasar del 100%, la nota se topa en <strong>1.0 (100%)</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: var(--text);">4. Ponderación</strong><br/><code class="tag">peso_cat</code> y <code class="tag">peso_kpi</code></td>
+                <td>Multiplicar la nota por la importancia que tiene esa categoría y ese KPI en el total de la tienda.</td>
+                <td>Si la materia *Presencia* vale el <strong>35% (35 puntos)</strong> de la nota de la tienda y sacó 100%, se lleva los <strong>35 puntos enteros</strong> al promedio final.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- TABLA 3.1: LOS 6 KPIS -->
       <div class="table-container">
         <table>
@@ -853,6 +895,101 @@ flowchart LR
             Para que el reponedor o el supervisor entienda de un vistazo su estado sin analizar decimales, la nota de 91.30% cae en el rango de 85% a 95%, asignándole la categoría **GOOD (Verde Claro)** con **75 puntos de desempeño**.
           </li>
         </ol>
+      </div>
+
+      <!-- SIMULADOR INTERACTIVO DE FDE -->
+      <div class="card" style="margin-bottom: 2rem; border-top: 5px solid var(--purple);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+          <div>
+            <h3 style="color: var(--purple); display: flex; align-items: center; gap: 0.5rem;">
+              <span>🎮 Simulador Interactivo: Calcula la Nota de una Tienda en Tiempo Real</span>
+            </h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.25rem;">
+              Mueve los deslizadores de cada materia para ver cómo se calculan los puntos y cómo cambia el semáforo en vivo:
+            </p>
+          </div>
+          <button class="theme-toggle" onclick="resetSimulator()" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;">
+            🔄 Cargar Ejemplo Real (Local S2)
+          </button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+          <!-- CONTROLES SLIDERS -->
+          <div style="background: var(--surface); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border);">
+            <div style="margin-bottom: 1.2rem;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.3rem;">
+                <strong>1. Presencia (OSA) · Peso: 35%</strong>
+                <span id="txtValPres" style="color: var(--primary); font-weight: bold;">90.4%</span>
+              </div>
+              <input type="range" id="rngPres" min="0" max="100" step="0.1" value="90.39" style="width: 100%; cursor: pointer;" oninput="updateSimulator()" />
+            </div>
+
+            <div style="margin-bottom: 1.2rem;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.3rem;">
+                <strong>2. Exhibiciones (SOD) · Peso: 25%</strong>
+                <span id="txtValSOD" style="color: var(--primary); font-weight: bold;">100.0%</span>
+              </div>
+              <input type="range" id="rngSOD" min="0" max="100" step="0.1" value="100.0" style="width: 100%; cursor: pointer;" oninput="updateSimulator()" />
+            </div>
+
+            <div style="margin-bottom: 1.2rem;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.3rem;">
+                <strong>3. Facing (SOS) · Peso: 25%</strong>
+                <span id="txtValSOS" style="color: var(--primary); font-weight: bold;">100.0%</span>
+              </div>
+              <input type="range" id="rngSOS" min="0" max="100" step="0.1" value="100.0" style="width: 100%; cursor: pointer;" oninput="updateSimulator()" />
+            </div>
+
+            <div style="margin-bottom: 1.2rem;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.3rem;">
+                <strong>4. Precio · Peso: 10%</strong>
+                <span id="txtValPrec" style="color: var(--primary); font-weight: bold;">80.0%</span>
+              </div>
+              <input type="range" id="rngPrec" min="0" max="100" step="0.1" value="80.0" style="width: 100%; cursor: pointer;" oninput="updateSimulator()" />
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.3rem;">
+                <strong>5. Material POP · Peso: 5%</strong>
+                <span id="txtValPOP" style="color: var(--primary); font-weight: bold;">33.3%</span>
+              </div>
+              <input type="range" id="rngPOP" min="0" max="100" step="0.1" value="33.33" style="width: 100%; cursor: pointer;" oninput="updateSimulator()" />
+            </div>
+          </div>
+
+          <!-- RESULTADO EN TIEMPO REAL -->
+          <div style="background: var(--surface); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <h4 style="color: var(--text); font-size: 1rem; margin-bottom: 0.75rem;">Desglose de Puntos Aportados:</h4>
+              <ul style="list-style: none; font-size: 0.85rem; line-height: 1.8;">
+                <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 0.2rem 0;">
+                  <span>Presencia (OSA):</span> <span id="resPtsPres" style="font-weight: bold;">+ 31.64 pts</span>
+                </li>
+                <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 0.2rem 0;">
+                  <span>Exhibiciones (SOD):</span> <span id="resPtsSOD" style="font-weight: bold;">+ 25.00 pts</span>
+                </li>
+                <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 0.2rem 0;">
+                  <span>Facing (SOS):</span> <span id="resPtsSOS" style="font-weight: bold;">+ 25.00 pts</span>
+                </li>
+                <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 0.2rem 0;">
+                  <span>Precio:</span> <span id="resPtsPrec" style="font-weight: bold;">+ 8.00 pts</span>
+                </li>
+                <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 0.2rem 0;">
+                  <span>Material POP:</span> <span id="resPtsPOP" style="font-weight: bold;">+ 1.67 pts</span>
+                </li>
+              </ul>
+            </div>
+
+            <div style="background: var(--surface-card); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border); margin-top: 1rem; text-align: center;">
+              <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: bold;">Nota Final Calculada</div>
+              <div id="simNotaFinal" style="font-size: 2.3rem; font-weight: 900; color: var(--primary); margin: 0.2rem 0;">91.30%</div>
+              <div style="display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 0.4rem;">
+                <span id="simBadgeSemaforo" class="badge badge-success">GOOD · Verde Claro</span>
+                <span id="simScoreSemaforo" style="font-size: 0.85rem; color: var(--text-muted); font-weight: bold;">(75 puntos)</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1318,6 +1455,72 @@ flowchart LR
       html.setAttribute('data-theme', target);
       localStorage.setItem('fde-dossier-theme', target);
     }
+
+    function updateSimulator() {
+      const pPres = parseFloat(document.getElementById("rngPres").value);
+      const pSOD  = parseFloat(document.getElementById("rngSOD").value);
+      const pSOS  = parseFloat(document.getElementById("rngSOS").value);
+      const pPrec = parseFloat(document.getElementById("rngPrec").value);
+      const pPOP  = parseFloat(document.getElementById("rngPOP").value);
+
+      document.getElementById("txtValPres").textContent = pPres.toFixed(1) + "%";
+      document.getElementById("txtValSOD").textContent  = pSOD.toFixed(1) + "%";
+      document.getElementById("txtValSOS").textContent  = pSOS.toFixed(1) + "%";
+      document.getElementById("txtValPrec").textContent = pPrec.toFixed(1) + "%";
+      document.getElementById("txtValPOP").textContent  = pPOP.toFixed(1) + "%";
+
+      const ptsPres = (pPres * 0.35);
+      const ptsSOD  = (pSOD  * 0.25);
+      const ptsSOS  = (pSOS  * 0.25);
+      const ptsPrec = (pPrec * 0.10);
+      const ptsPOP  = (pPOP  * 0.05);
+
+      document.getElementById("resPtsPres").textContent = "+ " + ptsPres.toFixed(2) + " pts";
+      document.getElementById("resPtsSOD").textContent  = "+ " + ptsSOD.toFixed(2) + " pts";
+      document.getElementById("resPtsSOS").textContent  = "+ " + ptsSOS.toFixed(2) + " pts";
+      document.getElementById("resPtsPrec").textContent = "+ " + ptsPrec.toFixed(2) + " pts";
+      document.getElementById("resPtsPOP").textContent  = "+ " + ptsPOP.toFixed(2) + " pts";
+
+      const total = ptsPres + ptsSOD + ptsSOS + ptsPrec + ptsPOP;
+      document.getElementById("simNotaFinal").textContent = total.toFixed(2) + "%";
+
+      const badge = document.getElementById("simBadgeSemaforo");
+      const score = document.getElementById("simScoreSemaforo");
+
+      if (total >= 95.0) {
+        badge.className = "badge badge-success";
+        badge.textContent = "PERFECT · Verde Oscuro";
+        score.textContent = "(100 puntos)";
+      } else if (total >= 85.0) {
+        badge.className = "badge badge-primary";
+        badge.textContent = "GOOD · Verde Claro";
+        score.textContent = "(75 puntos)";
+      } else if (total >= 70.0) {
+        badge.className = "badge badge-warning";
+        badge.textContent = "REGULAR · Amarillo";
+        score.textContent = "(50 puntos)";
+      } else {
+        badge.className = "badge badge-danger";
+        badge.textContent = "BAD · Rojo";
+        score.textContent = "(0 puntos)";
+      }
+    }
+
+    function resetSimulator() {
+      const rPres = document.getElementById("rngPres");
+      if (rPres) {
+        rPres.value = 90.39;
+        document.getElementById("rngSOD").value  = 100.0;
+        document.getElementById("rngSOS").value  = 100.0;
+        document.getElementById("rngPrec").value = 80.0;
+        document.getElementById("rngPOP").value  = 33.33;
+        updateSimulator();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      resetSimulator();
+    });
   </script>
 </body>
 </html>
