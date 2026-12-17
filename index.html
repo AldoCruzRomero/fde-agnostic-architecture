@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dossier Ejecutivo: Foto del Éxito (FDE) Agnóstica e Independiente — Arquitectura, Contratos & Repositorios</title>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Mermaid.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.8.0/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111726;
+      --surface-card: #182235;
+      --surface-hover: #22304a;
+      --border: #24344d;
+      --border-accent: #38bdf8;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.15);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.12);
+      --code-bg: #0a0f1d;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --radius: 12px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-card: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --border: #cbd5e1;
+      --border-accent: #0284c7;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0284c7;
+      --primary-glow: rgba(2, 132, 199, 0.12);
+      --success: #059669;
+      --success-bg: rgba(5, 150, 105, 0.1);
+      --warning: #d97706;
+      --warning-bg: rgba(217, 119, 6, 0.1);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.1);
+      --purple: #9333ea;
+      --purple-bg: rgba(147, 51, 234, 0.1);
+      --code-bg: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-family);
+      line-height: 1.6;
+      padding-bottom: 4rem;
+    }
+
+    header {
+      background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 2rem 2rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+
+    .header-content {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .title-group h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .title-group p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover {
+      color: var(--primary);
+      background: var(--surface-card);
+      border-color: var(--border);
+    }
+
+    .theme-toggle {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--border-accent);
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .badge-bar {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-success { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
+    .badge-primary { background: var(--primary-glow); color: var(--primary); border: 1px solid var(--primary); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning); }
+
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--border-accent);
+    }
+
+    .card-metric .label {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .card-metric .value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0.4rem 0 0.2rem 0;
+    }
+
+    .card-metric .sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 3rem 0 1.25rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .section-title span.number {
+      background: var(--primary);
+      color: #000;
+      font-size: 0.85rem;
+      font-weight: 900;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+      overflow-x: auto;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin-bottom: 2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: var(--surface-card);
+      color: var(--text);
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+    }
+
+    td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface-hover); }
+
+    .tag {
+      font-family: monospace;
+      font-size: 0.8rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: var(--primary);
+    }
+
+    .pr-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--surface-card);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      text-decoration: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    .pr-link-btn:hover {
+      background: var(--primary);
+      color: #000;
+    }
+
+    .formula-box {
+      background: var(--code-bg);
+      border-left: 4px solid var(--primary);
+      padding: 1.25rem;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+      overflow-x: auto;
+    }
+
+    .highlight { color: var(--primary); font-weight: bold; }
+    .success-text { color: var(--success); font-weight: bold; }
+    .warning-text { color: var(--warning); font-weight: bold; }
+
+    .repo-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .repo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .repo-card h3 {
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .repo-card .role {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .repo-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+      flex-grow: 1;
+    }
+
+    .repo-card ul {
+      list-style-type: none;
+      font-size: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .repo-card ul li {
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+    }
+
+    .repo-card ul li::before {
+      content: "•";
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 4rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-content">
+      <div class="title-group">
+        <h1>
+          <span>Foto del Éxito (FDE) Agnóstica</span>
+          <span class="badge badge-success">FDE 010 Completado</span>
+        </h1>
+        <p>Arquitectura desacoplada, contratos canónicos v1, pipeline SQLMesh autónomo y persistencia multi-tenant</p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <nav class="nav-links">
+          <a class="nav-link" href="#resumen">Resumen</a>
+          <a class="nav-link" href="#arquitectura">Arquitectura</a>
+          <a class="nav-link" href="#kpis">KPIs & Fórmulas</a>
+          <a class="nav-link" href="#repos">Repositorios</a>
+          <a class="nav-link" href="#paridad">Paridad</a>
+          <a class="nav-link" href="#operacion">Operación</a>
+        </nav>
+        <button class="theme-toggle" onclick="toggleTheme()">🌓 Tema</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- BADGES SUPERIORES -->
+    <div class="badge-bar">
+      <span class="badge badge-success">✓ 30 de 30 Tareas Cerradas (100%)</span>
+      <span class="badge badge-primary">✓ PR #7 tc4-fde (7/7 CI Checks en Verde)</span>
+      <span class="badge badge-purple">✓ PR #1 tc4-fde-data-pipeline (SQLMesh Autónomo)</span>
+      <span class="badge badge-warning">✓ Paridad BigQuery: 16 Decimales Exactos</span>
+      <span class="badge badge-primary">✓ 416 Tests Unitarios + 47 Tests SQLMesh</span>
+    </div>
+
+    <!-- METRIC CARDS -->
+    <div class="grid-metrics">
+      <div class="card card-metric">
+        <div class="label">KPIs Soportados</div>
+        <div class="value">6 / 6</div>
+        <div class="sub">Promoción, SOD, SOS, Precio, POP y Presencia</div>
+      </div>
+      <div class="card card-metric">
+        <div class="label">Modelos SQLMesh</div>
+        <div class="value">17</div>
+        <div class="sub">6 base + 6 mensuales + config + consolidado + nota + 2 BI</div>
+      </div>
+      <div class="card card-metric">
+        <div class="label">Paridad Matemática</div>
+        <div class="value">100.0%</div>
+        <div class="sub">Coincidencia al 16° decimal en softys_mx (S2: 0.9130178771929826)</div>
+      </div>
+      <div class="card card-metric">
+        <div class="label">Tiempo Rollback</div>
+        <div class="value">&lt; 5 min</div>
+        <div class="sub">Protocolo de reversión atómica sin pérdida de datos</div>
+      </div>
+    </div>
+
+    <!-- 1. RESUMEN EJECUTIVO -->
+    <section id="resumen">
+      <h2 class="section-title"><span class="number">1</span> Resumen Ejecutivo del Proyecto FDE 010</h2>
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <p style="font-size: 1.05rem; margin-bottom: 1rem;">
+          Históricamente, la <strong>Foto del Éxito (FDE)</strong> estaba fuertemente acoplada a la base de datos monolítica de <code>tc-2.0</code> y dependía de consultas programadas (scheduled queries) de 30.000 líneas en BigQuery (<code>tablas_fde</code>), las cuales colisionaban diariamente con cargas de Airflow y obligaban a que los clientes de Nova asumieran esquemas de producto rígidos no compatibles con tareas por categoría y marca.
+        </p>
+        <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Con la especificación <strong>FDE 010 (FDE independiente de la plataforma)</strong>, se ejecutó una refundación arquitectónica integral:
+        </p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+          <div style="padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;">
+            <strong style="color: var(--primary);">1. Configuración Soberana</strong>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+              Gestionada exclusivamente por el microfrontend en <code>tc4-fde</code> (PostgreSQL). Reglas de vigencia, metas y ponderaciones por local.
+            </p>
+          </div>
+          <div style="padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;">
+            <strong style="color: var(--success);">2. Contratos Canónicos v1</strong>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+              Esquemas Pydantic y JSON v1 para los 6 KPIs (Reglas A01–A09). Cualquier origen (Nova, TC2 o terceros) se adapta a la frontera canónica.
+            </p>
+          </div>
+          <div style="padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;">
+            <strong style="color: var(--purple);">3. Cálculo Autónomo SQLMesh</strong>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+              Nuevo repositorio <code>tc4-fde-data-pipeline</code> con 17 modelos. Aislado de otros pipelines (ISV/Ventas) y verificado en DuckDB.
+            </p>
+          </div>
+          <div style="padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;">
+            <strong style="color: var(--warning);">4. Persistencia & API REST</strong>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+              Migración 006 con activación atómica de revisiones por tienda, APIs de consulta rápida y consumidor NATS JetStream idempotente (R7).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DIAGRAMAS DE ARQUITECTURA -->
+    <section id="arquitectura">
+      <h2 class="section-title"><span class="number">2</span> Diagramas de Arquitectura</h2>
+
+      <!-- DIAGRAMA 1: FLUJO END-TO-END -->
+      <div class="diagram-card">
+        <h3 style="margin-bottom: 1rem; color: var(--primary);">2.1 Flujo End-to-End del Nuevo FDE Agnóstico</h3>
+        <pre class="mermaid">
+flowchart TB
+    subgraph Origenes["Fuentes de Medición (Cualquier Plataforma)"]
+        Nova["Nova Tasks / Task Answers"]
+        TC2["TC2 PSV3 Staging"]
+        Ext["Terceros / ERP (Plantilla T22)"]
+    end
+
+    subgraph Adapters["Capa de Adaptación Canónica (A01–A09)"]
+        AdNova["adapters/nova"]
+        AdTC2["adapters/tc2"]
+        AdPlantilla["adapters/plantilla"]
+    end
+
+    subgraph Inputs["Contratos Canónicos v1 (fde_input.*_v1)"]
+        InProm["promocion_v1"]
+        InSOD["sod_v1"]
+        InSOS["sos_v1"]
+        InPrec["precio_v1"]
+        InPOP["pop_v1"]
+        InPres["presencia_v1"]
+        InConf["config_v1"]
+    end
+
+    subgraph Pipeline["Motor Autónomo SQLMesh (fde-data-pipeline)"]
+        direction TB
+        KpiProm["fde.promocion_mensual"]
+        KpiSOD["fde.sod_mensual"]
+        KpiSOS["fde.sos_mensual"]
+        KpiPrec["fde.precio_mensual"]
+        KpiPOP["fde.pop_mensual"]
+        KpiPres["fde.presencia_mensual"]
+        
+        Conf["fde.config"]
+        Consolidado["fde.consolidado<br/>(Cruce Mensual Ponderado)"]
+        NotaTienda["fde.nota_tienda<br/>(Complience & Semáforo 0-100)"]
+        
+        VistasBI["Vistas Compatibilidad BI:<br/>fde.apk_foto_de_exito<br/>fde.apk_detalle_categoria"]
+    end
+
+    subgraph Servicio["Servicio Backend (tc4-fde)"]
+        Migracion["PostgreSQL (Migración 006):<br/>- fde_resultado_corrida<br/>- fde_resultado_tienda<br/>- fde_resultado_detalle"]
+        Outbox["fde_svc.outbox<br/>tc4.fde.resultado.activado"]
+        API["FastAPI REST:<br/>GET /results/stores<br/>GET /results/stores/{id}"]
+    end
+
+    subgraph Consumidores["Consumidores Finales"]
+        Mobile["App Móvil Reponedores<br/>(tc-mobile / tc-mobile-backend)"]
+        Looker["Looker & Dashboards BI"]
+        NATS["NATS JetStream Subscribers<br/>(Consumidor Idempotente T12)"]
+    end
+
+    Nova --> AdNova
+    TC2 --> AdTC2
+    Ext --> AdPlantilla
+
+    AdNova --> Inputs
+    AdTC2 --> Inputs
+    AdPlantilla --> Inputs
+
+    InProm --> KpiProm
+    InSOD --> KpiSOD
+    InSOS --> KpiSOS
+    InPrec --> KpiPrec
+    InPOP --> KpiPOP
+    InPres --> KpiPres
+    InConf --> Conf
+
+    KpiProm & KpiSOD & KpiSOS & KpiPrec & KpiPOP & KpiPres --> Consolidado
+    Conf --> Consolidado
+    Consolidado --> NotaTienda
+    Consolidado & NotaTienda --> VistasBI
+
+    NotaTienda -->|POST /results/import| Migracion
+    Migracion --> Outbox
+    Migracion --> API
+
+    API --> Mobile
+    VistasBI --> Looker
+    Outbox --> NATS
+        </pre>
+      </div>
+
+      <!-- DIAGRAMA 2: CONTRASTE AS-IS VS TO-BE -->
+      <div class="diagram-card">
+        <h3 style="margin-bottom: 1rem; color: var(--purple);">2.2 Comparativa As-Is (Monolito) vs To-Be (FDE Agnóstico)</h3>
+        <pre class="mermaid">
+flowchart LR
+    subgraph AsIs["ARQUITECTURA HISTÓRICA (As-Is)"]
+        direction TB
+        M1["tc-2.0 / 3.0 Django Monolito<br/>(Proxy y modelos cruzados)"]
+        M2["BigQuery Scheduled Query<br/>tablas_fde (30.000 líneas)"]
+        M3["Airflow cron colisionando<br/>con la tabla 'usuario'"]
+        M4["Resultados solo en BQ<br/>Sin persistencia en servicio"]
+        M1 -.-> M2
+        M3 -.->|Sobreescribe roles| M2
+        M2 --> M4
+    end
+
+    subgraph ToBe["NUEVA ARQUITECTURA AGNÓSTICA (To-Be)"]
+        direction TB
+        T1["Microfrontend FDE<br/>Configura metas y pesos"]
+        T2["tc4-fde (FastAPI autónomo)<br/>Base PostgreSQL aislada"]
+        T3["fde-data-pipeline (SQLMesh)<br/>Contratos canónicos v1"]
+        T4["Activación Atómica & Outbox<br/>Eventos NATS JetStream"]
+        T1 --> T2
+        T2 -->|Configuración| T3
+        T3 -->|Lote de Resultados| T2
+        T2 --> T4
+    end
+        </pre>
+      </div>
+    </section>
+
+    <!-- 3. KPIS Y MODELO MATEMÁTICO -->
+    <section id="kpis">
+      <h2 class="section-title"><span class="number">3</span> Definición de los 6 KPIs y Modelo Matemático</h2>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>KPI</th>
+              <th>Descripción y Grano Canónico</th>
+              <th>Adaptación Nova</th>
+              <th>Adaptación TC2</th>
+              <th>Regla de Cumplimiento</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tag">PROMOCION</span></td>
+              <td>Verificación de mecánicas activas en góndola por producto y local.</td>
+              <td>Mapea tarea `PROMOTION`.</td>
+              <td>Mapea respuestas de validación.</td>
+              <td>`cumplimiento = promociones_presentes / total_planificadas`</td>
+            </tr>
+            <tr>
+              <td><span class="tag">EXHIBICIONES (SOD)</span></td>
+              <td>Share of Display: Islas, cabeceras y puntos adicionales por categoría y marca.</td>
+              <td>Mapea tarea `EXHIBITION`.</td>
+              <td>Mapea `corex_medicion2` exhibiciones.</td>
+              <td>`cumplimiento = exhibiciones_cumplen / planificadas`</td>
+            </tr>
+            <tr>
+              <td><span class="tag">FACING (SOS)</span></td>
+              <td>Share of Shelf: Caras de góndola de la marca propia vs. competencia.</td>
+              <td>Mapea tarea `FACING`.</td>
+              <td>Mapea `caras_producto` vs total caras.</td>
+              <td>`cumplimiento = caras_propias / total_caras`</td>
+            </tr>
+            <tr>
+              <td><span class="tag">PRECIO</span></td>
+              <td>Auditoría de precio real en repisa contrastado con precio objetivo.</td>
+              <td><span class="badge badge-warning">Excluido (Sin tareas)</span></td>
+              <td>Mapea `precios_resueltos` de PSV3.</td>
+              <td>`cumplimiento = AVG(IF(precio_real <= objetivo, 1.0, 0.0))`</td>
+            </tr>
+            <tr>
+              <td><span class="tag">MATERIAL POP</span></td>
+              <td>Material publicitario colocado por categoría y local.</td>
+              <td><span class="badge badge-warning">Excluido (Sin tareas)</span></td>
+              <td>Mapea `pop_materials_enriched`.</td>
+              <td>`cumplimiento = materiales_presentes / planificados`</td>
+            </tr>
+            <tr>
+              <td><span class="tag">PRESENCIA (OSA)</span></td>
+              <td>On-Shelf Availability: Presencia física de productos de la maestra activa.</td>
+              <td><span class="badge badge-warning">Excluido (Sin tareas)</span></td>
+              <td>Mapea `presencia_mediciones` (OSA).</td>
+              <td>`cumplimiento = dias_presente / dias_medidos`</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-bottom: 0.75rem; color: var(--text);">Fórmula Canónica de Agregación y Semáforo (tablas_fde)</h3>
+      <div class="formula-box">
+<span class="highlight">1. Nivel Categoría:</span>
+   complience            = LEAST(1.0, cumplimiento / NULLIF(meta_kpi, 0))
+   complience_ponderado  = complience * peso_cat
+
+<span class="highlight">2. Nivel KPI:</span>
+   complience_categoria  = COALESCE(SUM(complience_ponderado), 0.0)
+   complience_kpi        = complience_categoria * peso_kpi
+
+<span class="highlight">3. Nivel Tienda:</span>
+   complience_tienda     = SUM(complience_kpi)   -- o ponderado si hay múltiples FDE
+   nota_porcentaje       = ROUND(complience_tienda * 100.0, 2)
+
+<span class="highlight">4. Semáforo Semántico (Escala Estándar):</span>
+   - PERFECT : complience >= 0.95 (100 puntos)
+   - GOOD    : complience >= 0.85 ( 75 puntos)
+   - REGULAR : complience >= 0.70 ( 50 puntos)
+   - BAD     : complience <  0.70 (  0 puntos)
+      </div>
+    </section>
+
+    <!-- 4. ECOSISTEMA DE REPOSITORIOS Y LINKS -->
+    <section id="repos">
+      <h2 class="section-title"><span class="number">4</span> Ecosistema de Repositorios, Pull Requests y Responsabilidades</h2>
+
+      <div class="repo-card-grid">
+
+        <!-- CARD 1: TC4-FDE -->
+        <div class="repo-card" style="border-top: 4px solid var(--primary);">
+          <div>
+            <div class="role">Microservicio Backend & API</div>
+            <h3>tc4-fde</h3>
+            <p>
+              Servicio FastAPI autónomo que aloja la configuración, la persistencia en PostgreSQL (`fde` y `fde_svc`), las APIs REST de consulta y el outbox hacia NATS JetStream.
+            </p>
+            <ul>
+              <li><strong>Rama:</strong> <code>feat/fde-fase-6-decomiso-monolito</code> $\rightarrow$ <code>develop</code></li>
+              <li><strong>Migración:</strong> 006 con tablas de corridas, notas y detalles.</li>
+              <li><strong>Endpoints:</strong> <code>/results/stores</code> y <code>/results/import</code>.</li>
+              <li><strong>CI Status:</strong> 7 de 7 checks en verde en GitHub Actions.</li>
+            </ul>
+          </div>
+          <a class="pr-link-btn" href="https://github.com/ENG-Teamcore4-0/tc4-fde/pull/7" target="_blank">
+            🔗 Abrir PR #7 en GitHub →
+          </a>
+        </div>
+
+        <!-- CARD 2: FDE-DATA-PIPELINE -->
+        <div class="repo-card" style="border-top: 4px solid var(--success);">
+          <div>
+            <div class="role">Motor de Cálculo Autónomo</div>
+            <h3>tc4-fde-data-pipeline</h3>
+            <p>
+              Grafo SQLMesh desacoplado que define los contratos canónicos v1, los adaptadores por procedencia, los modelos de consolidación y las vistas de compatibilidad de BI.
+            </p>
+            <ul>
+              <li><strong>Rama:</strong> <code>feat/fde-sqlmesh-autonomo</code> $\rightarrow$ <code>main</code></li>
+              <li><strong>Modelos:</strong> 17 modelos SQLMesh con semáforo exacto.</li>
+              <li><strong>Pruebas:</strong> 38 tests pytest + 9 tests YAML en DuckDB.</li>
+              <li><strong>Paridad:</strong> Coincidencia matemática al 16° decimal.</li>
+            </ul>
+          </div>
+          <a class="pr-link-btn" href="https://github.com/ENG-Teamcore4-0/tc4-fde-data-pipeline/pull/1" target="_blank">
+            🔗 Abrir PR #1 en GitHub →
+          </a>
+        </div>
+
+        <!-- CARD 3: TC4-DATA-PIPELINE -->
+        <div class="repo-card" style="border-top: 4px solid var(--danger);">
+          <div>
+            <div class="role">Pipeline Compartido Legacy</div>
+            <h3>tc4-data-pipeline</h3>
+            <p>
+              Repositorio de datos general de donde se extrajo FDE para evitar colisiones diarias de Airflow y bloqueos cruzados con ventas e ISV.
+            </p>
+            <ul>
+              <li><strong>PR #46:</strong> 🟣 <em>Cerrado / Obsoleto</em> (reemplazado por PR #1).</li>
+              <li><strong>PR #48:</strong> 🟣 <em>Cerrado / Obsoleto</em> (parche de usuarios descartado).</li>
+              <li><strong>Decomiso:</strong> 0 modelos externos dependen de FDE (T29 auditado).</li>
+              <li><strong>Fuentes:</strong> Tareas y catálogos conservados intactos.</li>
+            </ul>
+          </div>
+          <span style="font-size: 0.85rem; color: var(--danger); font-weight: bold;">
+            ✓ PRs #46 y #48 cerrados exitosamente
+          </span>
+        </div>
+
+        <!-- CARD 4: TC-MOBILE-BACKEND -->
+        <div class="repo-card" style="border-top: 4px solid var(--purple);">
+          <div>
+            <div class="role">Consumidor Móvil</div>
+            <h3>tc-mobile-backend</h3>
+            <p>
+              Microservicio en Go (`tc_mobile_goals`) que expone las notas y el detalle para los reponedores en terreno en la app Android/iOS.
+            </p>
+            <ul>
+              <li><strong>Endpoints:</strong> <code>/1/private/fde/cuadros</code> y <code>/detalle_categoria</code>.</li>
+              <li><strong>Compatibilidad:</strong> Soporta <code>mes_actual</code> y <code>mes_anterior</code>.</li>
+              <li><strong>Pruebas Go:</strong> 100% aprobadas (auth, tenant, sanitización).</li>
+              <li><strong>Frontend:</strong> Mapeo verificado en <code>tc-mobile</code>.</li>
+            </ul>
+          </div>
+          <span class="badge badge-purple">Consumidor Validado</span>
+        </div>
+
+        <!-- CARD 5: MICROFRONTEND -->
+        <div class="repo-card" style="border-top: 4px solid var(--warning);">
+          <div>
+            <div class="role">Gestión Web de Configuración</div>
+            <h3>tc4-photo-success-web</h3>
+            <p>
+              Microfrontend React para la creación y edición de reglas de negocio de FDE por parte de los clientes y analistas de trade marketing.
+            </p>
+            <ul>
+              <li><strong>Rol:</strong> Alimentador de configuración (pesos, metas, locales).</li>
+              <li><strong>Integración:</strong> Consume APIs de configuración de <code>tc4-fde</code>.</li>
+              <li><strong>Contratos:</strong> Intactos y 100% compatibles hacia atrás.</li>
+              <li><strong>Guía T23:</strong> Guía standalone publicada en <code>web-standalone.md</code>.</li>
+            </ul>
+          </div>
+          <span class="badge badge-warning">Configuración Compatible</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. EVIDENCIA DE PARIDAD Y CI -->
+    <section id="paridad">
+      <h2 class="section-title"><span class="number">5</span> Evidencia de Paridad y Métricas de CI</h2>
+
+      <div class="card" style="margin-bottom: 2rem;">
+        <h3 style="color: var(--primary); margin-bottom: 1rem;">Caso de Auditoría en Producción: BigQuery softys_mx</h3>
+        <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Se ejecutó una consulta de verificación directa contra el dataset de producción <code>teamcore-data-jobs.softys_mx</code> para el período <strong>2026-12-01</strong> (2.982 tiendas activas), comparando la fórmula canónica de SQLMesh contra la tabla publicada <code>fde_nota_tienda</code>:
+        </p>
+
+        <div class="table-container" style="margin-bottom: 1rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>KPI Evaluado</th>
+                <th>Peso KPI</th>
+                <th>Suma Ponderada Categorías</th>
+                <th>Aporte al Complience</th>
+                <th>Estado Paridad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Exhibiciones (SOD)</strong></td>
+                <td>0.25</td>
+                <td>1.000000</td>
+                <td>0.250000</td>
+                <td><span class="success-text">✓ Coincidencia exacta</span></td>
+              </tr>
+              <tr>
+                <td><strong>Facing (SOS)</strong></td>
+                <td>0.25</td>
+                <td>1.000000</td>
+                <td>0.250000</td>
+                <td><span class="success-text">✓ Coincidencia exacta</span></td>
+              </tr>
+              <tr>
+                <td><strong>Material POP</strong></td>
+                <td>0.05</td>
+                <td>0.333340</td>
+                <td>0.016667</td>
+                <td><span class="success-text">✓ Coincidencia exacta</span></td>
+              </tr>
+              <tr>
+                <td><strong>Precio</strong></td>
+                <td>0.10</td>
+                <td>0.800000</td>
+                <td>0.080000</td>
+                <td><span class="success-text">✓ Coincidencia exacta</span></td>
+              </tr>
+              <tr>
+                <td><strong>Presencia (OSA)</strong></td>
+                <td>0.35</td>
+                <td>0.903860</td>
+                <td>0.316351</td>
+                <td><span class="success-text">✓ Coincidencia exacta</span></td>
+              </tr>
+              <tr style="background: var(--surface-card); font-weight: bold;">
+                <td colspan="3">NOTA TOTAL CALCULADA (Local S2 · FDE Al Super)</td>
+                <td style="color: var(--primary); font-size: 1.1rem;">0.9130178771929826</td>
+                <td><span class="success-text">✓ Exactitud al 16° decimal</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DETALLE DE CI EN PR #7 -->
+      <div class="card">
+        <h3 style="color: var(--success); margin-bottom: 1rem;">Resultados de GitHub Actions en PR #7 (tc4-fde)</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+          <div style="padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">harness</div>
+            <div style="font-size: 1.2rem; font-weight: bold; color: var(--success);">✓ PASS (8s)</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">mapa-diff y check-specs</div>
+          </div>
+          <div style="padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">unit</div>
+            <div style="font-size: 1.2rem; font-weight: bold; color: var(--success);">✓ PASS (54s)</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">416 tests unitarios</div>
+          </div>
+          <div style="padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">integration</div>
+            <div style="font-size: 1.2rem; font-weight: bold; color: var(--success);">✓ PASS (2m 56s)</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Migración 006 en Docker</div>
+          </div>
+          <div style="padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">lint & security</div>
+            <div style="font-size: 1.2rem; font-weight: bold; color: var(--success);">✓ PASS (10s / 49s)</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Ruff & Bandit sin issues</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. OPERACIÓN Y ROLLBACK -->
+    <section id="operacion">
+      <h2 class="section-title"><span class="number">6</span> Operación, Alarmas y Runbook de Corte/Rollback</h2>
+
+      <div class="card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem; color: var(--warning);">Protocolo Operativo de Corte y Rollback (< 5 minutos)</h3>
+        <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Documentado en <code>tc4-fde/docs/operations/corte-y-rollback-fde-autonomo.md</code> para garantizar cero pérdida de datos ante cualquier contingencia:
+        </p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+          <div style="background: var(--surface); border: 1px solid var(--border); padding: 1.25rem; border-radius: 8px;">
+            <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Paso a Paso del Corte (Cutover)</h4>
+            <ol style="font-size: 0.85rem; padding-left: 1.2rem; color: var(--text-muted); line-height: 1.8;">
+              <li>Completar 7 días en modo sombra (shadow) con 100% de paridad.</li>
+              <li>Pausar scheduled query <code>tablas_fde</code> en BigQuery.</li>
+              <li>Ejecutar corrida primaria en <code>fde-data-pipeline</code>.</li>
+              <li>Importar y activar atómicamente la revisión en <code>tc4-fde</code> vía <code>POST /results/import</code>.</li>
+              <li>Conmutar vistas de compatibilidad BI a leer el nuevo modelo.</li>
+            </ol>
+          </div>
+          <div style="background: var(--surface); border: 1px solid var(--border); padding: 1.25rem; border-radius: 8px;">
+            <h4 style="color: var(--danger); margin-bottom: 0.5rem;">Protocolo de Rollback Inmediato</h4>
+            <ol style="font-size: 0.85rem; padding-left: 1.2rem; color: var(--text-muted); line-height: 1.8;">
+              <li>Reactivar scheduled query <code>tablas_fde</code> en BigQuery.</li>
+              <li>En PostgreSQL, marcar la corrida como <code>OBSOLETA</code> y reactivar la previa.</li>
+              <li>Restaurar vistas BI para leer <code>fde_motor_categoria</code> histórico.</li>
+              <li>El histórico de BigQuery no se destruye ni se muta (cero pérdida).</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Dossier generado automáticamente · Cierre del Plan FDE 010 (Independencia de Plataforma)</p>
+      <p style="margin-top: 0.25rem; color: var(--text-muted);">Repositorios: ENG-Teamcore4-0/tc4-fde (PR #7) · ENG-Teamcore4-0/tc4-fde-data-pipeline (PR #1)</p>
+    </div>
+  </footer>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: {
+        darkMode: true,
+        background: '#111726',
+        primaryColor: '#182235',
+        primaryTextColor: '#f8fafc',
+        primaryBorderColor: '#38bdf8',
+        lineColor: '#38bdf8',
+        secondaryColor: '#22304a',
+        tertiaryColor: '#090d16'
+      }
+    });
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const target = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', target);
+      localStorage.setItem('fde-dossier-theme', target);
+    }
+  </script>
+</body>
+</html>
