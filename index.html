@@ -955,7 +955,7 @@ flowchart LR
         <div style="background: var(--code-bg); padding: 1rem; border-radius: 6px; font-size: 0.85rem; line-height: 1.6;">
           <strong style="color: var(--primary);">Conclusión del ADR-012 (Criterio Sintético Nova):</strong><br/>
           <em>"Lo que no tenga datos reales en Nova se prueba con datos sintéticos solo si Nova lo tiene: tipo de tarea, capturas del form_definition y campos de la traza. Si Nova no lo tiene, el KPI queda excluido de la prueba de Nova. No se inventan tipos, capturas ni referencias falsas."</em><br/>
-          Por esta razón, la suite de pruebas de Nova (<code>tests/test_traza_nova.py</code> con 22 pruebas aprobadas) valida rigurosamente los 3 KPIs reales que Nova sí posee, mientras que la paridad matemática de 16 decimales se respaldó con los 6 KPIs completos de TC2.
+          En consecuencia, la suite de pruebas de Nova (<code>tests/test_traza_nova.py</code> con 22 pruebas aprobadas) <strong>valida la adaptación correcta de la traza de formularios, pero NO la paridad matemática</strong> (ya que Nova no posee una tabla histórica de resultados publicada en producción para contrastar cifras). La paridad matemática número a número queda respaldada y certificada exclusivamente con los 6 KPIs completos de TC2.
         </div>
       </div>
 
