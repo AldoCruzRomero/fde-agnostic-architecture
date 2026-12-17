@@ -760,60 +760,60 @@ flowchart LR
         </div>
       </div>
 
-      <!-- TABLA 3.1: LOS 6 KPIS -->
+      <!-- TABLA 3.1: LOS 6 KPIS CANÓNICOS AGNÓSTICOS -->
       <div class="table-container">
         <table>
           <thead>
             <tr>
-              <th>KPI</th>
-              <th>Descripción y Grano Canónico</th>
-              <th>Adaptación en Nova</th>
-              <th>Adaptación en TC2</th>
-              <th>Regla de Cumplimiento (cumplimiento)</th>
+              <th>KPI Canónico</th>
+              <th>¿Qué Mide en Sala? (Concepto Funcional Universal)</th>
+              <th>Entrada Canónica Requerida (Contrato v1)</th>
+              <th>Grano de Evaluación</th>
+              <th>Fórmula Canónica de Cumplimiento (cumplimiento)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><span class="tag">PROMOCION</span></td>
-              <td>Verificación de mecánicas activas en góndola por producto y local.</td>
-              <td>Mapea tarea `PROMOTION`.</td>
-              <td>Mapea respuestas de validación.</td>
-              <td><code>cumplimiento = promociones_presentes / total_planificadas</code></td>
+              <td>Verificación de mecánicas y ofertas activas en góndola (descuentos, 2x1, packs).</td>
+              <td><code>cumple: bool</code>, <code>producto_id</code>, <code>con_foto: bool</code></td>
+              <td>Local, Categoría, Mes</td>
+              <td><code>promociones_cumplen / total_planificadas</code></td>
             </tr>
             <tr>
               <td><span class="tag">EXHIBICIONES (SOD)</span></td>
-              <td>Share of Display: Islas, cabeceras y puntos adicionales por categoría y marca.</td>
-              <td>Mapea tarea `EXHIBITION`.</td>
-              <td>Mapea `corex_medicion2` exhibiciones.</td>
-              <td><code>cumplimiento = exhibiciones_cumplen / planificadas</code></td>
+              <td>Share of Display: Puntos adicionales ganados fuera de la góndola (islas, cabeceras, racks).</td>
+              <td><code>tipo_exhibicion</code>, <code>marca_exhibicion</code>, <code>presente: bool</code>, <code>cantidad_skus</code></td>
+              <td>Local, Categoría, Mes</td>
+              <td><code>exhibiciones_presentes / total_planificadas</code></td>
             </tr>
             <tr>
               <td><span class="tag">FACING (SOS)</span></td>
-              <td>Share of Shelf: Caras de góndola de la marca propia vs. competencia.</td>
-              <td>Mapea tarea `FACING`.</td>
-              <td>Mapea `caras_producto` vs total caras.</td>
-              <td><code>cumplimiento = caras_propias / total_caras</code></td>
+              <td>Share of Shelf: Cuota de espacio lineal visible en góndola (frentes propios vs. competencia).</td>
+              <td><code>caras: int</code>, <code>competencia: bool</code>, <code>subcategoria</code></td>
+              <td>Local, Categoría, Mes</td>
+              <td><code>caras_propias / (caras_propias + caras_competencia)</code></td>
             </tr>
             <tr>
               <td><span class="tag">PRECIO</span></td>
-              <td>Auditoría de precio real en repisa contrastado con precio objetivo.</td>
-              <td><span class="badge badge-warning">Excluido (Sin objetivo)</span></td>
-              <td>Mapea `precios_resueltos` de PSV3.</td>
-              <td><code>cumplimiento = AVG(IF(precio_real &lt;= objetivo, 1.0, 0.0))</code></td>
+              <td>Auditoría de precio en repisa para verificar cumplimiento del precio objetivo acordado.</td>
+              <td><code>precio_real: float</code>, <code>precio_objetivo: float</code></td>
+              <td>Local, Categoría, Mes</td>
+              <td><code>AVG(IF(precio_real &lt;= precio_objetivo, 1.0, 0.0))</code></td>
             </tr>
             <tr>
               <td><span class="tag">MATERIAL POP</span></td>
-              <td>Material publicitario colocado por categoría y local.</td>
-              <td><span class="badge badge-warning">Excluido (Sin tareas)</span></td>
-              <td>Mapea `pop_materials_enriched`.</td>
-              <td><code>cumplimiento = materiales_presentes / planificados</code></td>
+              <td>Point of Purchase: Presencia y estado de material publicitario en sala (afiches, cenefas, stoppers).</td>
+              <td><code>presente: bool</code>, <code>con_foto: bool</code></td>
+              <td>Local, Categoría, Mes</td>
+              <td><code>materiales_presentes / total_planificados</code></td>
             </tr>
             <tr>
               <td><span class="tag">PRESENCIA (OSA)</span></td>
-              <td>On-Shelf Availability: Presencia física de productos de la maestra activa.</td>
-              <td><span class="badge badge-warning">Excluido (Sin tareas)</span></td>
-              <td>Mapea `presencia_mediciones` (OSA).</td>
-              <td><code>cumplimiento = dias_presente / dias_medidos</code></td>
+              <td>On-Shelf Availability: Disponibilidad física en góndola para prevenir quiebres de inventario.</td>
+              <td><code>producto_id</code>, <code>presente: bool</code>, <code>en_maestra_activa: bool</code></td>
+              <td>Local, Categoría, Mes</td>
+              <td><code>dias_presente / dias_medidos</code></td>
             </tr>
           </tbody>
         </table>
@@ -821,19 +821,19 @@ flowchart LR
 
       <!-- EXPLICACIÓN DETALLADA DE LA TABLA 3.1 -->
       <div class="explanation-card">
-        <h4>📖 Guía Explicativa de la Tabla de KPIs 3.1</h4>
+        <h4>📖 Especificación Agnóstica de los 6 KPIs Canónicos</h4>
         <p>
-          Esta tabla establece el catálogo canónico de los <strong>seis indicadores de desempeño</strong> que componen la evaluación de una tienda:
+          Esta tabla define el catálogo funcional universal de la Foto del Éxito. <strong>El modelo es 100% independiente de qué aplicación, dispositivo o base de datos capture la información en terreno:</strong>
         </p>
         <ul>
-          <li><strong>Grano Canónico:</strong> Todos los KPIs se resumen a nivel de <code>(tenant, local_id, categoria_id, periodo_mes)</code>. Esto significa que no se comparan mediciones sueltas, sino el desempeño consolidado de una categoría dentro de un supermercado durante un mes calendario cerrado.</li>
-          <li><strong>Diferencia entre KPIs por Producto vs. Categoría:</strong> Presencia y Precio se miden SKU por SKU en repisa y luego se promedian a nivel de categoría. Por el contrario, Facing, Exhibiciones y POP se evalúan directamente a nivel de categoría y marca en sala.</li>
-          <li><strong>¿Por qué Nova tiene 3 activos y 3 excluidos?:</strong> Conforme a la auditoría de datasets de QA y el <code>ADR-012</code>, Nova tiene tipos de tarea activos para Promociones, Exhibiciones y Facing. En cambio, no posee tareas de presencia física en góndola ni de material POP. En Precio, Nova captura el precio observado pero sus catálogos no tienen "Precio Objetivo"; como la regla de negocio de FDE exige comparar contra una meta de precio, evaluar un precio sin meta distorsionaría la calificación. Por ello, se excluyen formalmente en el adaptador de Nova sin romper la evaluación del resto de los KPIs.</li>
+          <li><strong>Independencia del Software Emisor:</strong> Al motor analítico de FDE no le interesa si la medición fue registrada en una app móvil React Native, en una terminal Android nativa, enviada por un operador logístico vía API REST, o detectada por cámaras de visión artificial (Image Recognition) en la repisa. Mientras el lote de entrada entregue los campos tipados del contrato canónico v1 (<code>fde_input.*_v1</code>), el cálculo opera de forma idéntica, determinista y universal.</li>
+          <li><strong>El Grano Canónico <code>(tenant, local_id, categoria_id, periodo_mes)</code>:</strong> La unidad atómica de calificación de FDE no es el registro puntual de un minuto del día, sino el desempeño consolidado de una categoría de productos dentro de un supermercado durante un mes calendario.</li>
+          <li><strong>Normalización a Rango Decimal [0.0 a 1.0]:</strong> Cada KPI, sin importar si mide conteos de caras, montos en dinero, días de presencia o estados booleanos (sí/no), se normaliza matemáticamente a un valor continuo entre <code>0.0</code> (0% cumplimiento) y <code>1.0</code> (100% cumplimiento), permitiendo su combinación matemática homogénea en la fórmula de semáforo.</li>
         </ul>
       </div>
 
-      <!-- CAJA DE FÓRMULAS -->
-      <h3 style="margin-bottom: 0.75rem; color: var(--text);">Fórmula Canónica de Agregación y Semáforo (Motor tablas_fde)</h3>
+      <!-- CAJA DE FÓRMULAS UNIVERSAL -->
+      <h3 style="margin-bottom: 0.75rem; color: var(--text);">Fórmula Canónica Universal de Agregación y Semáforo de FDE</h3>
       <div class="formula-box">
 <span class="highlight">1. Nivel Categoría (Cumplimiento vs Meta con Tope):</span>
    complience            = LEAST(1.0, cumplimiento / NULLIF(meta_kpi, 0))
