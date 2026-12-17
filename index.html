@@ -850,6 +850,115 @@ flowchart LR
         </div>
       </div>
 
+      <!-- EVIDENCIA DE POR QUÉ PARIDAD SOLO EN TC2 Y ESTADO REAL DE NOVA -->
+      <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--warning);">
+        <h3 style="color: var(--warning); margin-bottom: 0.75rem;">¿Por qué la paridad matemática contra tablas publicadas se auditó con TC2 y cuál es el estado real de Nova?</h3>
+        
+        <p style="font-size: 0.95rem; margin-bottom: 1rem;">
+          Para validar una <strong>paridad matemática contra una tabla publicada</strong> (comparando decimal por decimal), se requiere obligatoriamente que exista un cliente con FDE activo en producción y con meses cerrados en BigQuery.
+        </p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+          <div style="background: var(--surface); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border);">
+            <h4 style="color: var(--primary); margin-bottom: 0.5rem;">1. Situación en TC2 (Producción)</h4>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              El <strong>100% de los clientes</strong> que hoy ejecutan Foto del Éxito en producción provienen de TC2 / PSV3:
+            </p>
+            <ul style="font-size: 0.82rem; color: var(--text-muted); padding-left: 1.2rem; line-height: 1.6;">
+              <li><code>softys_mx</code> (2.982 tiendas activas · caso auditado)</li>
+              <li><code>unilever_cl</code>, <code>ccu_cl</code>, <code>alpura_mx</code>, <code>prosud_cl</code>, <code>icb_cl</code>, <code>softys_cl</code>, <code>softys_pe</code></li>
+            </ul>
+            <p style="font-size: 0.85rem; margin-top: 0.75rem; color: var(--success); font-weight: 600;">
+              ✓ Existe una "verdad histórica de referencia" calculada por `tablas_fde` para contrastar contra SQLMesh.
+            </p>
+          </div>
+
+          <div style="background: var(--surface); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border);">
+            <h4 style="color: var(--warning); margin-bottom: 0.5rem;">2. Situación en Nova (Transición / QA)</h4>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              En Nova <strong>no existe hoy ningún cliente productivo con FDE activo</strong> ni tablas <code>fde_nota_tienda</code> publicadas con meses cerrados:
+            </p>
+            <ul style="font-size: 0.82rem; color: var(--text-muted); padding-left: 1.2rem; line-height: 1.6;">
+              <li>Nova solo tiene pilotos y ambientes de QA (ej. <code>qacarozzi_cl</code> en <code>tc4-qa</code>).</li>
+              <li>No existe un cálculo previo en producción contra el cual comparar decimales históricos.</li>
+              <li>El motor FDE de Nova no existía de forma autónoma hasta esta especificación (FDE 010).</li>
+            </ul>
+            <p style="font-size: 0.85rem; margin-top: 0.75rem; color: var(--warning); font-weight: 600;">
+              ℹ La paridad de Nova se valida mediante contratos canónicos y pruebas unitarias de traza sintética.
+            </p>
+          </div>
+        </div>
+
+        <h4 style="color: var(--text); margin-bottom: 0.75rem;">Auditoría de Tareas en Nova (`tc4-qa`) y Diagnóstico de los 3 KPIs Faltantes</h4>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Se auditó el inventario real de tareas en los 7 datasets de <code>tc4-qa</code> en BigQuery (donde operan los usuarios de prueba <code>lmessi</code>, <code>lmodric10</code> y <code>neymarjr</code>), revelando por qué Nova actualmente solo puede evaluar 3 de los 6 KPIs:
+        </p>
+
+        <div class="table-container" style="margin-bottom: 1.5rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>KPI en FDE</th>
+                <th>Tipo de Tarea en Nova</th>
+                <th>Volumen en QA</th>
+                <th>Diagnóstico Técnico</th>
+                <th>Decisión Arquitectónica (ADR-012)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Promociones</strong></td>
+                <td>`PROMOTION`</td>
+                <td>65.992 tareas<br/>389 respuestas</td>
+                <td>El formulario captura si la promoción está activa y foto de evidencia.</td>
+                <td><span class="badge badge-success">✓ 100% Implementado</span><br/>Adaptador Nova operativo.</td>
+              </tr>
+              <tr>
+                <td><strong>Facing (SOS)</strong></td>
+                <td>`FACING`</td>
+                <td>32.082 tareas<br/>73 respuestas</td>
+                <td>El formulario captura caras propias y de competencia.</td>
+                <td><span class="badge badge-success">✓ 100% Implementado</span><br/>Adaptador Nova operativo.</td>
+              </tr>
+              <tr>
+                <td><strong>Exhibiciones (SOD)</strong></td>
+                <td>`EXHIBITION`</td>
+                <td>6.578 tareas<br/>154 respuestas</td>
+                <td>El formulario captura tipo de exhibición (isla, cabecera), marca y presencia.</td>
+                <td><span class="badge badge-success">✓ 100% Implementado</span><br/>Adaptador Nova operativo.</td>
+              </tr>
+              <tr>
+                <td><strong>Precio</strong></td>
+                <td>`PRICE` (incompleto)</td>
+                <td>8 tareas<br/>0 respuestas</td>
+                <td>El formulario captura `price`, `price_mode` y `no_price`, pero <strong>Nova no tiene "Precio Objetivo"</strong> ni mantenedor de precios en catálogo (`tc4-catalogs-api`). La regla FDE exige contrastar real vs. objetivo.</td>
+                <td><span class="badge badge-warning">Excluido en Nova</span><br/>Rechaza con `kpi_no_disponible_en_origen` para no romper la regla TECR-1017.</td>
+              </tr>
+              <tr>
+                <td><strong>Presencia (OSA)</strong></td>
+                <td><em>Inexistente</em></td>
+                <td>0 tareas</td>
+                <td>Nova no tiene un tipo de tarea para registrar disponibilidad física de stock en góndola (OSA).</td>
+                <td><span class="badge badge-warning">Excluido en Nova</span><br/>Excluido explícitamente en el adaptador.</td>
+              </tr>
+              <tr>
+                <td><strong>Material POP</strong></td>
+                <td><em>Inexistente</em></td>
+                <td>0 tareas</td>
+                <td>Nova no tiene un tipo de tarea para registrar material publicitario en punto de venta.</td>
+                <td><span class="badge badge-warning">Excluido en Nova</span><br/>Excluido explícitamente en el adaptador.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="background: var(--code-bg); padding: 1rem; border-radius: 6px; font-size: 0.85rem; line-height: 1.6;">
+          <strong style="color: var(--primary);">Conclusión del ADR-012 (Criterio Sintético Nova):</strong><br/>
+          <em>"Lo que no tenga datos reales en Nova se prueba con datos sintéticos solo si Nova lo tiene: tipo de tarea, capturas del form_definition y campos de la traza. Si Nova no lo tiene, el KPI queda excluido de la prueba de Nova. No se inventan tipos, capturas ni referencias falsas."</em><br/>
+          Por esta razón, la suite de pruebas de Nova (<code>tests/test_traza_nova.py</code> con 22 pruebas aprobadas) valida rigurosamente los 3 KPIs reales que Nova sí posee, mientras que la paridad matemática de 16 decimales se respaldó con los 6 KPIs completos de TC2.
+        </div>
+      </div>
+
       <!-- DETALLE DE CI EN PR #7 -->
       <div class="card">
         <h3 style="color: var(--success); margin-bottom: 1rem;">Resultados de GitHub Actions en PR #7 (tc4-fde)</h3>
