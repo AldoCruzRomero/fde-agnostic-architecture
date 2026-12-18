@@ -528,6 +528,17 @@
             </p>
           </div>
         </div>
+
+        <!-- CALLOUT: ALCANCE DE VALIDACIÓN (TRAZA VS ASERTIVIDAD) -->
+        <div style="margin-top: 1.5rem; padding: 1.25rem; background: rgba(245, 158, 11, 0.08); border-left: 4px solid var(--warning); border-radius: 6px;">
+          <h4 style="color: var(--warning); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span>⚠️ Alcance de Validación: Validación de Traza vs. Asertividad de Negocio</span>
+          </h4>
+          <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.7; margin: 0;">
+            Esta plataforma <strong>valida estrictamente la traza técnica</strong> (integridad estructural del flujo, tipado Pydantic en contratos canónicos, orquestación del pipeline SQLMesh, reactividad por eventos y persistencia atómica). 
+            <strong>No valida la asertividad de los resultados</strong> en aquellos orígenes (como por ejemplo en <strong>Nova</strong>) donde no existe un histórico de referencia (*ground truth*), tablas publicadas en producción ni instrumentos previos para medir si los cálculos corresponden a las reglas de negocio del cliente. La paridad matemática histórica decimal a decimal se auditó exclusivamente contra TC2; en Nova se certifica que la traza fluye íntegra y sin quiebres técnicos hacia los contratos canónicos.
+          </p>
+        </div>
       </div>
     </section>
 
@@ -1136,7 +1147,7 @@ flowchart LR
               <li>El motor FDE de Nova no existía de forma autónoma hasta esta especificación (FDE 010).</li>
             </ul>
             <p style="font-size: 0.85rem; margin-top: 0.75rem; color: var(--warning); font-weight: 600;">
-              ℹ La paridad de Nova se valida mediante contratos canónicos y pruebas unitarias de traza sintética; no se puede medir asertividad en el insumo debido a que no está la traza completa de medición en los datos disponibles.
+              ℹ La plataforma valida estrictamente la traza técnica; no así la asertividad en los resultados, ya que en Nova no hay nada previo para medir si los cálculos corresponden a las reglas de negocio (sin histórico productivo ni estándar de referencia).
             </p>
           </div>
         </div>
@@ -1205,9 +1216,9 @@ flowchart LR
         </div>
 
         <div style="background: var(--code-bg); padding: 1.25rem; border-radius: 6px; font-size: 0.88rem; line-height: 1.7;">
-          <strong style="color: var(--primary);">Conclusión del ADR-012 (Criterio Sintético Nova):</strong><br/>
+          <strong style="color: var(--primary);">Conclusión del ADR-012 (Criterio de Validación de Traza vs. Asertividad en Nova):</strong><br/>
           <em>"Lo que no tenga datos reales en Nova se prueba con datos sintéticos solo si Nova lo tiene: tipo de tarea, capturas del form_definition y campos de la traza. Si Nova no lo tiene, el KPI queda excluido de la prueba de Nova. No se inventan tipos, capturas ni referencias falsas."</em><br/><br/>
-          En consecuencia, la suite de pruebas de Nova (<code>tests/test_traza_nova.py</code> con 22 pruebas aprobadas) <strong>valida la adaptación correcta de la traza de formularios, pero NO la paridad matemática</strong> (ya que Nova no posee una tabla histórica de resultados publicada en producción para contrastar cifras). La paridad matemática número a número queda respaldada y certificada exclusivamente con los 6 KPIs completos de TC2.
+          En consecuencia, la suite de pruebas de Nova (<code>tests/test_traza_nova.py</code> con 22 pruebas aprobadas) <strong>valida la adaptación e integridad de la traza técnica de formularios, pero NO la asertividad de los resultados de negocio</strong> (ya que en Nova no existe una base histórica previa para medir si los cálculos corresponden a las reglas de negocio del cliente). La paridad matemática histórica número a número queda respaldada y certificada exclusivamente con los 6 KPIs completos de TC2.
         </div>
       </div>
 
@@ -1219,10 +1230,10 @@ flowchart LR
         </p>
         <ul>
           <li><strong>No se pueden comparar datos contra la nada:</strong> Para decir que un cálculo es "idéntico", se necesita tener la versión vieja y la versión nueva corriendo sobre los mismos datos cerrados. En TC2 teníamos millones de mediciones históricas en <code>softys_mx</code>. En Nova no existe ninguna tienda con FDE cerrada en producción; solo hay un puñado de tareas de prueba en ambientes de desarrollo y QA.</li>
-          <li><strong>Validación de Traza vs. Paridad Matemática:</strong>
+          <li><strong>Validación de Traza vs. Asertividad de Resultados:</strong>
             <ul>
-              <li><em>Lo que SÍ se probó en Nova:</em> Se verificó que cuando un reponedor responde una tarea de Promoción, SOD o SOS en la app de Nova, el JSON que genera el formulario es capturado, tipado y transformado correctamente sin errores hacia los contratos canónicos de SQLMesh (22 tests unitarios en <code>test_traza_nova.py</code>).</li>
-              <li><em>Lo que NO se puede calcular en Nova:</em> No se puede calcular una nota completa de FDE con los 6 KPIs porque Nova físicamente carece de tareas de Presencia y POP, y en Precio no tiene configurado el precio objetivo. Forzar un cálculo matemático en Nova habría requerido inventar datos falsos en la base de datos, lo cual está prohibido por las normas de ingeniería.</li>
+              <li><em>Lo que SÍ valida la plataforma en Nova:</em> Se valida estrictamente la <strong>traza técnica</strong>: cuando un reponedor responde una tarea de Promoción, SOD o SOS en la app de Nova, el JSON que genera el formulario es capturado, tipado y transformado correctamente sin errores hacia los contratos canónicos de SQLMesh (22 tests unitarios en <code>test_traza_nova.py</code>).</li>
+              <li><em>Lo que NO valida la plataforma en Nova:</em> <strong>No valida la asertividad de los resultados</strong>. Dado que en Nova no hay nada previo para medir si los cálculos corresponden a las reglas de negocio reales del cliente (no hay histórico productivo, no hay tareas de Presencia ni POP, y no hay precios objetivos cargados), el motor garantiza la salud del transporte y la estructura, pero la calibración del resultado comercial dependerá de la definición de reglas cuando el negocio active tiendas reales en Nova.</li>
             </ul>
           </li>
           <li><strong>El Camino a Futuro:</strong> Cuando el equipo de Producto desarrolle en Nova los tipos de tarea para POP, Presencia y Precio Objetivo, solo será necesario implementar sus funciones en el adaptador de Nova (usando la plantilla <code>adapters/plantilla.py</code> que dejamos lista en T22) sin tener que tocar ni una sola línea de los modelos matemáticos de SQLMesh.</li>
