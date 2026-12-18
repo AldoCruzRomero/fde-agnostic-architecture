@@ -524,7 +524,7 @@
           <div style="padding: 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;">
             <strong style="color: var(--warning); font-size: 1rem;">4. Persistencia & API REST</strong>
             <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; line-height: 1.6;">
-              Migración 006 con activación atómica de revisiones por tienda, APIs de consulta rápida paginada y consumidor NATS JetStream idempotente ante replay (R7).
+              Migración 006 con activación atómica de revisiones por tienda, APIs de consulta rápida paginada y consumidor de eventos (NATS JetStream o RabbitMQ) idempotente ante replay (R7).
             </p>
           </div>
         </div>
@@ -587,7 +587,7 @@ flowchart TB
     subgraph Consumidores["6. Consumidores Finales"]
         Portal["Portales y Clientes de Consulta<br/>(API REST / Web Standalone)"]
         Looker["Looker & Dashboards BI"]
-        NATS["NATS JetStream Subscribers<br/>(Consumidor Idempotente T12)"]
+        NATS["Suscriptores de Eventos<br/>(NATS JetStream / RabbitMQ · T12)"]
     end
 
     Nova --> AdNova
@@ -650,7 +650,7 @@ flowchart TB
             <strong>5. Servicio Backend (<code>tc4-fde</code>):</strong> Recibe el lote de resultados calculado mediante el endpoint <code>POST /results/import</code> y lo persiste en PostgreSQL bajo la migración 006. Aplica una <strong>activación atómica</strong> (desactiva la versión anterior y activa la nueva en una única transacción de base de datos) y emite un evento de dominio seguro al outbox (<code>tc4.fde.resultado.activado</code>).
           </li>
           <li>
-            <strong>6. Consumidores Finales:</strong> La nota calculada queda disponible de forma instantánea a través de la API REST paginada (para aplicaciones de consulta web o portales externos), para analistas de BI en Looker y para suscriptores de eventos en NATS JetStream con garantía de no duplicidad (R7).
+            <strong>6. Consumidores Finales:</strong> La nota calculada queda disponible de forma instantánea a través de la API REST paginada (para aplicaciones de consulta web o portales externos), para analistas de BI en Looker y para suscriptores de eventos en bus de mensajería (NATS JetStream o RabbitMQ) con garantía de no duplicidad (R7).
           </li>
         </ol>
       </div>
@@ -663,9 +663,9 @@ flowchart LR
     subgraph AsIs["ARQUITECTURA HISTÓRICA (As-Is)"]
         direction TB
         M1["tc-2.0 / 3.0 Django Monolito<br/>(Lógica acoplada a tablas viejas)"]
-        M2["BigQuery Scheduled Query<br/>tablas_fde (30.000 líneas SQL)"]
-        M3["Airflow cron diario<br/>(Sobreescribe tabla 'usuario')"]
-        M4["Resultados solo en BigQuery<br/>(Sin API REST en el backend)"]
+        M2["Consulta monolítica pesada<br/>tablas_fde (30.000 líneas SQL)"]
+        M3["Airflow cron diario<br/>(Sobreescribe tabla 'usuario' de TC2)"]
+        M4["Reportes históricos / CSV<br/>(Sin API REST en el backend)"]
         M1 -.->|Dependencia frágil| M2
         M3 -.->|Conflicto: borra roles de Nova| M2
         M2 --> M4
@@ -676,7 +676,7 @@ flowchart LR
         T1["Microfrontend Web FDE<br/>(Soberanía de metas y pesos)"]
         T2["tc4-fde (FastAPI autónomo)<br/>PostgreSQL propio + Outbox"]
         T3["fde-data-pipeline (SQLMesh)<br/>Grafo modular + Contratos v1"]
-        T4["Resultados Multi-Canal<br/>API REST + Vistas BI + NATS"]
+        T4["Resultados Multi-Canal<br/>API REST + Vistas BI + NATS / RabbitMQ"]
         T1 --> T2
         T2 -->|Configuración inmutable| T3
         T3 -->|Importación atómica| T2
@@ -695,9 +695,9 @@ flowchart LR
           <li>
             <strong>El Problema del As-Is (Izquierda):</strong>
             <ul>
-              <li><em>Acoplamiento Monolítico:</em> La configuración vivía en tablas de Django (<code>corex_fde</code>, <code>corex_local2</code>) compartidas con facturación y autenticación de usuarios. Cualquier cambio de esquema en el monolito ponía en riesgo la Foto del Éxito.</li>
-              <li><em>La Consulta Gigante de 30.000 líneas:</em> Todo el cálculo corría en una única consulta programada de BigQuery (<code>tablas_fde</code>). Era una "caja negra" que tardaba horas, no tenía pruebas unitarias automatizadas y era imposible de depurar o simular en local.</li>
-              <li><em>La Colisión con Airflow:</em> Para saber los roles de los reponedores, <code>tablas_fde</code> cruzaba con la tabla <code>usuario</code>. Esta tabla era reescrita a las 06:00 UTC por un job viejo de Airflow que solo conocía usuarios de TC2. Cuando un cliente operaba en Nova, Airflow dejaba sus roles en NULL, provocando que el cálculo de Facing diera 0% silenciosamente para tiendas que sí habían cumplido.</li>
+              <li><em>Acoplamiento Monolítico:</em> La configuración vivía en tablas de Django de <code>tc-2.0</code> (<code>corex_fde</code>, <code>corex_local2</code>) compartidas con facturación y autenticación de usuarios. Esta dependencia directa de tablas relacionales de TC2 (y no de BigQuery) ponía en riesgo constante la Foto del Éxito ante cualquier cambio de esquema.</li>
+              <li><em>La Consulta Gigante de 30.000 líneas:</em> Todo el cálculo corría en una única consulta monolítica (<code>tablas_fde</code>) ejecutada sobre las tablas relacionales de <code>tc-2.0</code>. Era una "caja negra" que tardaba horas, no tenía pruebas unitarias automatizadas y era imposible de depurar o simular en local.</li>
+              <li><em>La Colisión con Airflow:</em> Para saber los roles de los reponedores, <code>tablas_fde</code> cruzaba con la tabla <code>usuario</code> de <code>tc-2.0</code> (referencia directa a tablas de la base de datos de TC2, no BigQuery). Esta tabla de TC2 era reescrita a las 06:00 UTC por un job viejo de Airflow que solo conocía usuarios de TC2. Cuando un cliente operaba en Nova, Airflow dejaba sus roles en NULL, provocando que el cálculo de Facing diera 0% silenciosamente para tiendas que sí habían cumplido.</li>
             </ul>
           </li>
           <li>
@@ -706,7 +706,7 @@ flowchart LR
               <li><em>Microservicio Soberano:</em> <code>tc4-fde</code> gestiona su propia base de datos PostgreSQL aislada mediante las migraciones 001 a 006, sin importar ni depender de código de <code>tc-2.0</code> (certificado por <code>test_runtime_independence.py</code>).</li>
               <li><em>Grafo SQLMesh Autónomo:</em> El cálculo se dividió en 17 modelos modulares testeables en local con DuckDB en menos de 3 segundos, eliminando la consulta monolítica de 30.000 líneas.</li>
               <li><em>Fin del Conflicto de Usuarios:</em> El rol del reponedor se resuelve limpiamente en el adaptador canónico de entrada, eliminando para siempre la dependencia de la tabla de Airflow.</li>
-              <li><em>Persistencia y Reactividad:</em> Los resultados se activan atómicamente en PostgreSQL y se notifican vía NATS JetStream, permitiendo consultas REST en menos de 50 ms.</li>
+              <li><em>Persistencia y Reactividad:</em> Los resultados se activan atómicamente en PostgreSQL y se notifican vía bus de eventos (NATS JetStream o RabbitMQ), permitiendo consultas REST en menos de 50 ms.</li>
             </ul>
           </li>
         </ul>
@@ -853,142 +853,53 @@ flowchart LR
    - BAD     : complience <  0.70 (  0 puntos · Rojo)
       </div>
 
-      <!-- EXPLICACIÓN DETALLADA DEL MODELO MATEMÁTICO (ANALOGÍA COLEGIO) -->
+      <!-- EXPLICACIÓN TÉCNICA DEL MODELO MATEMÁTICO -->
       <div class="explanation-card">
-        <h4>📖 Cómo se Califica una Tienda: Explicación Intuitiva del Modelo Matemático</h4>
+        <h4>📖 Especificación Técnica del Algoritmo de Calificación de Tienda</h4>
         <p>
-          Los nombres de columnas históricas de Teamcore (<code>cumplimiento</code>, <code>complience</code>, <code>peso_cat</code>, <code>peso_kpi</code>) pueden parecer intimidantes, pero en el fondo el cálculo es <strong>idéntico al promedio de notas ponderadas de una carrera universitaria</strong>:
+          El motor de consolidación evalúa el cumplimiento integral de una tienda física normalizando y ponderando sucesivamente los indicadores de terreno en función de la configuración jerárquica activa (<code>fde_config</code>, <code>fde_kpi</code>, <code>fde_kpi_category</code>):
         </p>
-        
-        <p><strong>La Analogía Educativa:</strong></p>
+
+        <p><strong>Estructura Jerárquica del Modelo:</strong></p>
         <ul>
-          <li><strong>La Tienda</strong> es un alumno.</li>
-          <li><strong>La Foto del Éxito</strong> es su promedio final (una escala de 0 a 100 puntos).</li>
-          <li><strong>Los 5 KPIs</strong> son las 5 materias que cursa el alumno (Presencia, Facing, Exhibiciones, Precio y POP). Cada materia tiene un valor o peso distinto en la nota final (ej. Presencia vale 35%, Facing 25%, etc.).</li>
-          <li><strong>Las Categorías</strong> dentro de un KPI son los exámenes parciales de esa materia (ej. en Presencia hay examen de Pañales y examen de Papel Higiénico).</li>
+          <li><strong>Local / Tienda (<code>local_id</code>):</strong> Unidad elemental de auditoría y scoring en sala.</li>
+          <li><strong>Nota Consolidada de Tienda (<code>complience_tienda</code>):</strong> Índice global ponderado de desempeño en escala continua de 0.0 a 1.0 (o 0% a 100%).</li>
+          <li><strong>Dimensiones de Ejecución (KPIs):</strong> Hasta 6 indicadores configurables (Presencia/OSA, Exhibiciones/SOD, Facing/SOS, Precio, Material POP y Promociones). Cada KPI posee una ponderación asignada (<code>peso_kpi</code>), donde $\sum \text{peso\_kpi} = 1.0$.</li>
+          <li><strong>Categorías de Producto (<code>fde_kpi_category</code>):</strong> Particiones de surtido evaluadas dentro de cada KPI, cada una con su meta definida (<code>goal</code>) y ponderador relativo (<code>peso_cat</code>), donde $\sum \text{peso\_cat} = 1.0$.</li>
         </ul>
 
-        <p><strong>El Cálculo Paso a Paso:</strong></p>
+        <p><strong>Secuencia Algorítmica de Cálculo:</strong></p>
         <ol>
           <li>
-            <strong>Paso 1 · Medición vs. Meta y la Regla del Tope (<code>LEAST(1.0, ...)</code>):</strong><br/>
-            Si en la categoría Pañales la meta de presencia era <strong>80%</strong> y la tienda logró <strong>80%</strong>, sacó nota máxima: <strong>1.0 (100%)</strong>.<br/>
-            <em>¿Qué pasa si sacó 90% superando la meta?:</em> La fórmula aplica <code>LEAST(1.0, ...)</code>, lo que significa que la nota se topa estrictamente en <strong>1.0 (100%)</strong>. <strong>¿Por qué?</strong> Porque si se permitiera sacar 150%, una tienda podría compensar el quiebre de stock total de Pañales saturando el pasillo con exceso de Papel Higiénico, lo cual engañaría la auditoría de negocio.
+            <strong>Paso 1 · Tasa de Cumplimiento por Categoría y Cota Superior (<code>LEAST(1.0, ...)</code>):</strong><br/>
+            Para cada categoría evaluada, se divide la medición real de terreno entre la meta pactada (<code>cumplimiento = medicion / goal</code>). La fórmula aplica <code>LEAST(1.0, cumplimiento)</code> acotando el ratio estrictamente al 100% (1.0). Esta restricción matemática impide que sobre-cumplimientos artificiales en una categoría compensen quiebres críticos en otras categorías de la misma sala.
           </li>
           <li>
-            <strong>Paso 2 · Ponderación por Categoría (<code>peso_cat</code>):</strong><br/>
-            Dentro de la materia Presencia, Pañales vale el <strong>40%</strong> (0.4) y Papel Higiénico el <strong>60%</strong> (0.6). Si el alumno sacó nota 1.0 en Pañales, esa categoría le aporta: $1.0 \times 0.4 = \mathbf{0.4\text{ puntos}}$. Al sumar todas las categorías, se obtiene la nota final de esa materia (<code>complience_categoria</code>, máximo 1.0).
+            <strong>Paso 2 · Ponderación y Consolidación por KPI (<code>complience_categoria</code>):</strong><br/>
+            Dentro de cada dimensión, el cumplimiento acotado de cada categoría se multiplica por su ponderador relativo (<code>peso_cat</code>). La sumatoria de las categorías activas genera el índice de compliancia del KPI:
+            $$\text{complience\_categoria} = \sum_{c \in \text{Categorías}} \left( \min(1.0, \frac{\text{medición}_c}{\text{goal}_c}) \times \text{peso\_cat}_c \right)$$
           </li>
           <li>
-            <strong>Paso 3 · Puntos que Aporta la Materia a la Tienda (<code>complience_kpi</code>):</strong><br/>
-            Se multiplica la nota obtenida en la materia por lo que vale esa materia en el promedio final:
-            $$\text{Puntos aportados} = \text{Nota obtenida en la materia} \times \text{Peso de la materia}$$
-            Si en Presencia (que vale 35% o 0.35) sacó nota perfecta (1.0), le aporta a la tienda exactamente: $1.0 \times 0.35 = \mathbf{0.35\text{ puntos (o 35% de la nota final)}}$.
+            <strong>Paso 3 · Aporte Ponderado del KPI al Local (<code>complience_kpi</code>):</strong><br/>
+            El índice de compliancia de cada dimensión se multiplica por el peso asignado al KPI en la campaña (<code>peso_kpi</code>):
+            $$\text{complience\_kpi} = \text{complience\_categoria} \times \text{peso\_kpi}$$
           </li>
           <li>
-            <strong>Paso 4 · Nota Final de la Tienda (<code>complience_tienda</code>):</strong><br/>
-            Se suman los puntos que aportó cada materia. Si la suma total da <code>0.9130</code>, la nota de la tienda es <strong>91.30%</strong>.
+            <strong>Paso 4 · Agregación Global de Tienda (<code>complience_tienda</code>):</strong><br/>
+            La nota final del local se obtiene sumando los aportes ponderados de todos los KPIs evaluados:
+            $$\text{complience\_tienda} = \sum_{k \in \text{KPIs}} \text{complience\_kpi}_k$$
           </li>
           <li>
-            <strong>Paso 5 · Conversión a Semáforo:</strong><br/>
-            Para que el reponedor o el supervisor entienda de un vistazo su estado sin analizar decimales, la nota de 91.30% cae en el rango de 85% a 95%, asignándole la categoría **GOOD (Verde Claro)** con **75 puntos de desempeño**.
+            <strong>Paso 5 · Discretización y Asignación de Semáforo:</strong><br/>
+            El valor continuo de <code>complience_tienda</code> se clasifica en los tramos de negocio estandarizados para generar alertas operativas y vistas analíticas:
+            <ul>
+              <li><strong>PERFECT (Verde Oscuro):</strong> $\text{complience} \ge 0.95$ $\rightarrow$ 100 puntos.</li>
+              <li><strong>GOOD (Verde Claro):</strong> $0.85 \le \text{complience} < 0.95$ $\rightarrow$ 75 puntos.</li>
+              <li><strong>REGULAR (Amarillo):</strong> $0.70 \le \text{complience} < 0.85$ $\rightarrow$ 50 puntos.</li>
+              <li><strong>BAD (Rojo):</strong> $\text{complience} < 0.70$ $\rightarrow$ 0 puntos.</li>
+            </ul>
           </li>
         </ol>
-      </div>
-
-      <!-- SIMULADOR INTERACTIVO DE FDE -->
-      <div class="card" style="margin-bottom: 2rem; border-top: 5px solid var(--purple);">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
-          <div>
-            <h3 style="color: var(--purple); display: flex; align-items: center; gap: 0.5rem;">
-              <span>🎮 Simulador Interactivo: Calcula la Nota de una Tienda en Tiempo Real</span>
-            </h3>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.25rem;">
-              Mueve los deslizadores de cada materia para ver cómo se calculan los puntos y cómo cambia el semáforo en vivo:
-            </p>
-          </div>
-          <button class="theme-toggle" onclick="resetSimulator()" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;">
-            🔄 Cargar Ejemplo Real (Local S2)
-          </button>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
-          <!-- CONTROLES SLIDERS -->
-          <div style="background: var(--surface); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border);">
-            <div style="margin-bottom: 1.2rem;">
-              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.3rem;">
-                <strong>1. Presencia (OSA) · Peso: 35%</strong>
-                <span id="txtValPres" style="color: var(--primary); font-weight: bold;">90.4%</span>
-              </div>
-              <input type="range" id="rngPres" min="0" max="100" step="0.1" value="90.39" style="width: 100%; cursor: pointer;" oninput="updateSimulator()" />
-            </div>
-
-            <div style="margin-bottom: 1.2rem;">
-              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.3rem;">
-                <strong>2. Exhibiciones (SOD) · Peso: 25%</strong>
-                <span id="txtValSOD" style="color: var(--primary); font-weight: bold;">100.0%</span>
-              </div>
-              <input type="range" id="rngSOD" min="0" max="100" step="0.1" value="100.0" style="width: 100%; cursor: pointer;" oninput="updateSimulator()" />
-            </div>
-
-            <div style="margin-bottom: 1.2rem;">
-              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.3rem;">
-                <strong>3. Facing (SOS) · Peso: 25%</strong>
-                <span id="txtValSOS" style="color: var(--primary); font-weight: bold;">100.0%</span>
-              </div>
-              <input type="range" id="rngSOS" min="0" max="100" step="0.1" value="100.0" style="width: 100%; cursor: pointer;" oninput="updateSimulator()" />
-            </div>
-
-            <div style="margin-bottom: 1.2rem;">
-              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.3rem;">
-                <strong>4. Precio · Peso: 10%</strong>
-                <span id="txtValPrec" style="color: var(--primary); font-weight: bold;">80.0%</span>
-              </div>
-              <input type="range" id="rngPrec" min="0" max="100" step="0.1" value="80.0" style="width: 100%; cursor: pointer;" oninput="updateSimulator()" />
-            </div>
-
-            <div>
-              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.3rem;">
-                <strong>5. Material POP · Peso: 5%</strong>
-                <span id="txtValPOP" style="color: var(--primary); font-weight: bold;">33.3%</span>
-              </div>
-              <input type="range" id="rngPOP" min="0" max="100" step="0.1" value="33.33" style="width: 100%; cursor: pointer;" oninput="updateSimulator()" />
-            </div>
-          </div>
-
-          <!-- RESULTADO EN TIEMPO REAL -->
-          <div style="background: var(--surface); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-              <h4 style="color: var(--text); font-size: 1rem; margin-bottom: 0.75rem;">Desglose de Puntos Aportados:</h4>
-              <ul style="list-style: none; font-size: 0.85rem; line-height: 1.8;">
-                <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 0.2rem 0;">
-                  <span>Presencia (OSA):</span> <span id="resPtsPres" style="font-weight: bold;">+ 31.64 pts</span>
-                </li>
-                <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 0.2rem 0;">
-                  <span>Exhibiciones (SOD):</span> <span id="resPtsSOD" style="font-weight: bold;">+ 25.00 pts</span>
-                </li>
-                <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 0.2rem 0;">
-                  <span>Facing (SOS):</span> <span id="resPtsSOS" style="font-weight: bold;">+ 25.00 pts</span>
-                </li>
-                <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 0.2rem 0;">
-                  <span>Precio:</span> <span id="resPtsPrec" style="font-weight: bold;">+ 8.00 pts</span>
-                </li>
-                <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 0.2rem 0;">
-                  <span>Material POP:</span> <span id="resPtsPOP" style="font-weight: bold;">+ 1.67 pts</span>
-                </li>
-              </ul>
-            </div>
-
-            <div style="background: var(--surface-card); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border); margin-top: 1rem; text-align: center;">
-              <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: bold;">Nota Final Calculada</div>
-              <div id="simNotaFinal" style="font-size: 2.3rem; font-weight: 900; color: var(--primary); margin: 0.2rem 0;">91.30%</div>
-              <div style="display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 0.4rem;">
-                <span id="simBadgeSemaforo" class="badge badge-success">GOOD · Verde Claro</span>
-                <span id="simScoreSemaforo" style="font-size: 0.85rem; color: var(--text-muted); font-weight: bold;">(75 puntos)</span>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -1004,7 +915,7 @@ flowchart LR
             <div class="role">Microservicio Backend & API</div>
             <h3>tc4-fde</h3>
             <p>
-              Servicio FastAPI autónomo que aloja la configuración de FDE, la persistencia en PostgreSQL (`fde` y `fde_svc`), las APIs REST de consulta rápida y el outbox hacia NATS JetStream.
+              Servicio FastAPI autónomo que aloja la configuración de FDE, la persistencia en PostgreSQL (`fde` y `fde_svc`), las APIs REST de consulta rápida y el outbox hacia bus de eventos (NATS JetStream o RabbitMQ).
             </p>
             <ul>
               <li><strong>Rama:</strong> <code>feat/fde-fase-6-decomiso-monolito</code> $\rightarrow$ <code>develop</code></li>
@@ -1087,7 +998,7 @@ flowchart LR
         <ul>
           <li><strong>Separación Transaccional vs. Analítica (OLTP vs. OLAP):</strong>
             <ul>
-              <li><code>tc4-fde</code> es un servicio transaccional (OLTP). Su trabajo es responder peticiones web y móviles en milisegundos, validar permisos JWT, guardar configuraciones en PostgreSQL y emitir eventos a NATS. No debe realizar cruces pesados de millones de filas de datos.</li>
+              <li><code>tc4-fde</code> es un servicio transaccional (OLTP). Su trabajo es responder peticiones web y móviles en milisegundos, validar permisos JWT, guardar configuraciones en PostgreSQL y emitir eventos a través del bus (NATS JetStream o RabbitMQ). No debe realizar cruces pesados de millones de filas de datos.</li>
               <li><code>tc4-fde-data-pipeline</code> es un motor analítico (OLAP). Su trabajo es orquestar transformaciones masivas en BigQuery mediante SQLMesh, procesar particiones mensuales y reconciliar datos históricos sin cargar el servidor web.</li>
             </ul>
           </li>
@@ -1454,72 +1365,6 @@ flowchart LR
       html.setAttribute('data-theme', target);
       localStorage.setItem('fde-dossier-theme', target);
     }
-
-    function updateSimulator() {
-      const pPres = parseFloat(document.getElementById("rngPres").value);
-      const pSOD  = parseFloat(document.getElementById("rngSOD").value);
-      const pSOS  = parseFloat(document.getElementById("rngSOS").value);
-      const pPrec = parseFloat(document.getElementById("rngPrec").value);
-      const pPOP  = parseFloat(document.getElementById("rngPOP").value);
-
-      document.getElementById("txtValPres").textContent = pPres.toFixed(1) + "%";
-      document.getElementById("txtValSOD").textContent  = pSOD.toFixed(1) + "%";
-      document.getElementById("txtValSOS").textContent  = pSOS.toFixed(1) + "%";
-      document.getElementById("txtValPrec").textContent = pPrec.toFixed(1) + "%";
-      document.getElementById("txtValPOP").textContent  = pPOP.toFixed(1) + "%";
-
-      const ptsPres = (pPres * 0.35);
-      const ptsSOD  = (pSOD  * 0.25);
-      const ptsSOS  = (pSOS  * 0.25);
-      const ptsPrec = (pPrec * 0.10);
-      const ptsPOP  = (pPOP  * 0.05);
-
-      document.getElementById("resPtsPres").textContent = "+ " + ptsPres.toFixed(2) + " pts";
-      document.getElementById("resPtsSOD").textContent  = "+ " + ptsSOD.toFixed(2) + " pts";
-      document.getElementById("resPtsSOS").textContent  = "+ " + ptsSOS.toFixed(2) + " pts";
-      document.getElementById("resPtsPrec").textContent = "+ " + ptsPrec.toFixed(2) + " pts";
-      document.getElementById("resPtsPOP").textContent  = "+ " + ptsPOP.toFixed(2) + " pts";
-
-      const total = ptsPres + ptsSOD + ptsSOS + ptsPrec + ptsPOP;
-      document.getElementById("simNotaFinal").textContent = total.toFixed(2) + "%";
-
-      const badge = document.getElementById("simBadgeSemaforo");
-      const score = document.getElementById("simScoreSemaforo");
-
-      if (total >= 95.0) {
-        badge.className = "badge badge-success";
-        badge.textContent = "PERFECT · Verde Oscuro";
-        score.textContent = "(100 puntos)";
-      } else if (total >= 85.0) {
-        badge.className = "badge badge-primary";
-        badge.textContent = "GOOD · Verde Claro";
-        score.textContent = "(75 puntos)";
-      } else if (total >= 70.0) {
-        badge.className = "badge badge-warning";
-        badge.textContent = "REGULAR · Amarillo";
-        score.textContent = "(50 puntos)";
-      } else {
-        badge.className = "badge badge-danger";
-        badge.textContent = "BAD · Rojo";
-        score.textContent = "(0 puntos)";
-      }
-    }
-
-    function resetSimulator() {
-      const rPres = document.getElementById("rngPres");
-      if (rPres) {
-        rPres.value = 90.39;
-        document.getElementById("rngSOD").value  = 100.0;
-        document.getElementById("rngSOS").value  = 100.0;
-        document.getElementById("rngPrec").value = 80.0;
-        document.getElementById("rngPOP").value  = 33.33;
-        updateSimulator();
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", function() {
-      resetSimulator();
-    });
   </script>
 </body>
 </html>
