@@ -698,7 +698,6 @@ flowchart LR
               <li><em>Acoplamiento Monolítico:</em> La configuración vivía en tablas de Django (<code>corex_fde</code>, <code>corex_local2</code>) compartidas con facturación y autenticación de usuarios. Cualquier cambio de esquema en el monolito ponía en riesgo la Foto del Éxito.</li>
               <li><em>La Consulta Gigante de 30.000 líneas:</em> Todo el cálculo corría en una única consulta programada de BigQuery (<code>tablas_fde</code>). Era una "caja negra" que tardaba horas, no tenía pruebas unitarias automatizadas y era imposible de depurar o simular en local.</li>
               <li><em>La Colisión con Airflow:</em> Para saber los roles de los reponedores, <code>tablas_fde</code> cruzaba con la tabla <code>usuario</code>. Esta tabla era reescrita a las 06:00 UTC por un job viejo de Airflow que solo conocía usuarios de TC2. Cuando un cliente operaba en Nova, Airflow dejaba sus roles en NULL, provocando que el cálculo de Facing diera 0% silenciosamente para tiendas que sí habían cumplido.</li>
-              <li><em>Resultados Huérfanos:</em> Las notas quedaban atrapadas en BigQuery; el backend no guardaba registro histórico persistente en PostgreSQL, imposibilitando exponer una API transaccional rápida.</li>
             </ul>
           </li>
           <li>
